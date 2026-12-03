@@ -101,7 +101,7 @@ fun DetailHewanScreen(
         }
     }
 
-    val hewan = uiState.selectedHewan
+    val hewan = uiState.selectedHewan?.takeIf { it.id == hewanId }
 
     if (showDeleteDialog && hewan != null) {
         ConfirmActionDialog(
