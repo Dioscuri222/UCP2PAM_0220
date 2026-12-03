@@ -4,44 +4,35 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import com.example.ucp2.data.local.SessionManager
+import com.example.ucp2.data.remote.RetrofitClient
+import com.example.ucp2.data.repository.AuthRepository
+import com.example.ucp2.data.repository.HewanRepository
+import com.example.ucp2.ui.navigation.TernakNavGraph
 import com.example.ucp2.ui.theme.UCP2Theme
 
+/**
+ * Activity tunggal aplikasi TernakKU (Single-Activity Compose Architecture).
+ * Menginisialisasi dependency secara manual ("The Lazy Way": SessionManager -> RetrofitClient -> Repository)
+ * lalu meneruskannya ke TernakNavGraph.
+ */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val sessionManager = SessionManager(applicationContext)
+        val apiService = RetrofitClient.create(sessionManager)
+        val authRepository = AuthRepository(apiService, sessionManager)
+        val hewanRepository = HewanRepository(apiService, sessionManager)
+
         setContent {
             UCP2Theme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                TernakNavGraph(
+                    authRepository = authRepository,
+                    hewanRepository = hewanRepository
+                )
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    UCP2Theme {
-        Greeting("Android")
     }
 }
